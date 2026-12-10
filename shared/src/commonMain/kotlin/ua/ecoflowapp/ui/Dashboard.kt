@@ -55,7 +55,7 @@ import ua.ecoflowapp.protocol.StationState
 
 private val Neon = Color(0xFF19E6A0)
 private val NeonSoft = Color(0xFF70FFD0)
-private val Amber = Color(0xFFFFB43F)
+private val EcoAmberAccent = Color(0xFFFFB43F)
 private val Muted = Color(0xFF9AA7A2)
 private val Panel = Color(0xFF151B1A)
 private val Panel2 = Color(0xFF1B2221)
@@ -87,7 +87,7 @@ private fun DeviceHero(state: UiState, controller: StationController) {
         is Connection.Connecting -> "ПІДКЛЮЧЕННЯ…"
         else -> "НЕ ПІДКЛЮЧЕНО"
     }
-    val statusColor = if (online) Neon else Amber
+    val statusColor = if (online) Neon else EcoAmberAccent
     val pulse by rememberInfiniteTransition().animateFloat(
         initialValue = 0.5f, targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(1000), repeatMode = RepeatMode.Reverse),
@@ -190,7 +190,7 @@ private fun StationDashboard(state: UiState, controller: StationController) {
     val s = state.station
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         TotalPowerCard("ВХІД", watts(s.inputPowerW), Neon, Modifier.weight(1f))
-        TotalPowerCard("ВИХІД", watts(s.outputPowerW), Amber, Modifier.weight(1f))
+        TotalPowerCard("ВИХІД", watts(s.outputPowerW), EcoAmberAccent, Modifier.weight(1f))
     }
     SourceCards(s)
     BatteryCore(s)
@@ -330,7 +330,7 @@ private fun OutputCards(state: UiState, controller: StationController) {
                 if (acOn != null) controller.setPort(Port.AC, !acOn)
             }
             OutputCard("DC", "12 В", watts(s.dc12vW), state.portOn(Port.DC12V), false, false, Modifier.weight(1f), null)
-            OutputCard("USB", "A / C", watts(sum(s.usbA1W, s.usbA2W, s.usbC1W, s.usbC2W)), state.portOn(Port.USB), false, false, Modifier.weight(1f), null)
+            OutputCard("USB", "A / C", watts(sumNullableWatts(s.usbA1W, s.usbA2W, s.usbC1W, s.usbC2W)), state.portOn(Port.USB), false, false, Modifier.weight(1f), null)
         }
         if (pending) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -376,7 +376,7 @@ private fun OutputCard(
                         false -> "○ Вимкнено"
                         null -> "Стан невідомий"
                     },
-                    color = when (state) { true -> Neon; false -> Muted; null -> Amber },
+                    color = when (state) { true -> Neon; false -> Muted; null -> EcoAmberAccent },
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
                 )
@@ -418,5 +418,5 @@ private fun SettingRow(label: String, value: String, icon: String) {
     }
 }
 
-private fun sum(vararg values: Float?): Float? =
+private fun sumNullableWatts(vararg values: Float?): Float? =
     if (values.all { it == null }) null else values.sumOf { (it ?: 0f).toDouble() }.toFloat()
