@@ -7,31 +7,34 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-internal val Green = Color(0xFF2E9E5B)
-internal val Amber = Color(0xFFE39B1B)
-internal val Red = Color(0xFFD64545)
+internal val Green = Color(0xFF20D995)
+internal val Amber = Color(0xFFFFB547)
+internal val Red = Color(0xFFFF5D68)
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF00897B),
+    primary = Color(0xFF008D67),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFB2DFDB),
-    onPrimaryContainer = Color(0xFF00201C),
-    secondary = Color(0xFF4A6360),
-    background = Color(0xFFF5F7F7),
+    primaryContainer = Color(0xFFB8F4DF),
+    onPrimaryContainer = Color(0xFF002116),
+    secondary = Color(0xFF52645D),
+    background = Color(0xFFF3F6F5),
     surface = Color(0xFFFFFFFF),
-    surfaceVariant = Color(0xFFE6ECEB),
+    surfaceVariant = Color(0xFFE4EBE8),
     error = Red,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF4DB6AC),
-    onPrimary = Color(0xFF003731),
-    primaryContainer = Color(0xFF005048),
-    onPrimaryContainer = Color(0xFFB2DFDB),
-    secondary = Color(0xFFB1CCC8),
-    background = Color(0xFF101414),
-    surface = Color(0xFF181D1D),
-    surfaceVariant = Color(0xFF263030),
+    primary = Color(0xFF20D995),
+    onPrimary = Color(0xFF002116),
+    primaryContainer = Color(0xFF07543E),
+    onPrimaryContainer = Color(0xFFB8F4DF),
+    secondary = Color(0xFFB4CCC2),
+    background = Color(0xFF0B100F),
+    surface = Color(0xFF171D1B),
+    surfaceVariant = Color(0xFF27312D),
+    onBackground = Color(0xFFF2F6F4),
+    onSurface = Color(0xFFF2F6F4),
+    onSurfaceVariant = Color(0xFF9AA7A2),
     error = Color(0xFFFF8A80),
 )
 

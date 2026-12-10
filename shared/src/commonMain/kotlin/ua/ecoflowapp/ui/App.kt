@@ -86,9 +86,9 @@ fun App(
 @Composable
 private fun Header() {
     Column(Modifier.padding(bottom = 4.dp)) {
-        Text("EcoFlow Station", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text("ECOCONTROL", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
         Text(
-            "Delta 3 Classic · Bluetooth і хмара",
+            "ENERGY MANAGEMENT  ·  DELTA 3 CLASSIC",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
