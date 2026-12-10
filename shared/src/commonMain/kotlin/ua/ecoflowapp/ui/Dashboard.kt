@@ -193,7 +193,17 @@ private fun StationDashboard(state: UiState, controller: StationController) {
         TotalPowerCard("ВИХІД", watts(s.outputPowerW), EcoAmberAccent, Modifier.weight(1f))
     }
     SourceCards(s)
+    EnergyFlowNetwork(
+        top = true,
+        inputActive = (s.inputPowerW ?: 0f) > 0.5f,
+        outputActive = false,
+    )
     BatteryCore(s)
+    EnergyFlowNetwork(
+        top = false,
+        inputActive = false,
+        outputActive = (s.outputPowerW ?: 0f) > 0.5f,
+    )
     OutputCards(state, controller)
     DetailsCard(s)
 }
@@ -242,8 +252,6 @@ private fun BatteryCore(s: StationState) {
         animationSpec = tween(950),
         label = "battery-ring",
     )
-    val inputActive = (s.inputPowerW ?: 0f) > .5f
-    val outputActive = (s.outputPowerW ?: 0f) > .5f
     val batteryPower = s.batteryPowerW
     val status = when {
         batteryPower == null -> "ОЧІКУВАННЯ ДАНИХ"
@@ -258,7 +266,6 @@ private fun BatteryCore(s: StationState) {
         label = "battery-glow",
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        EnergyConnector(active = inputActive || outputActive)
         Box(
             Modifier
                 .size(270.dp)
@@ -292,28 +299,60 @@ private fun BatteryCore(s: StationState) {
                     modifier = Modifier.clip(CircleShape).background(Color(0xFF12372D)).padding(horizontal = 13.dp, vertical = 6.dp))
             }
         }
-        EnergyConnector(active = inputActive || outputActive, bottom = true)
     }
 }
 
 @Composable
-private fun EnergyConnector(active: Boolean, bottom: Boolean = false) {
+private fun EnergyFlowNetwork(
+    top: Boolean,
+    inputActive: Boolean,
+    outputActive: Boolean,
+) {
+    val active = if (top) inputActive else outputActive
     val transition = rememberInfiniteTransition()
     val travel by transition.animateFloat(
-        initialValue = if (bottom) 1f else 0f,
-        targetValue = if (bottom) 0f else 1f,
-        animationSpec = infiniteRepeatable(tween(1200), repeatMode = RepeatMode.Restart),
-        label = "energy-flow",
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1450), repeatMode = RepeatMode.Restart),
+        label = if (top) "input-flow" else "output-flow",
     )
-    Canvas(Modifier.fillMaxWidth().height(24.dp)) {
-        val x = size.width / 2f
-        val y1 = if (bottom) 0f else size.height
-        val y2 = if (bottom) size.height else 0f
-        drawLine(Line, Offset(x, y1), Offset(x, y2), 2.dp.toPx(), cap = StrokeCap.Round)
+    Canvas(Modifier.fillMaxWidth().height(52.dp)) {
+        val w = size.width
+        val h = size.height
+        val mid = w / 2f
+        val left = w * 0.18f
+        val right = w * 0.82f
+        val stroke = 2.dp.toPx()
+        val pathLeft = androidx.compose.ui.graphics.Path().apply {
+            if (top) {
+                moveTo(left, 0f)
+                cubicTo(left, h * .72f, mid, h * .12f, mid, h)
+            } else {
+                moveTo(mid, 0f)
+                cubicTo(mid, h * .82f, left, h * .12f, left, h)
+            }
+        }
+        val pathRight = androidx.compose.ui.graphics.Path().apply {
+            if (top) {
+                moveTo(right, 0f)
+                cubicTo(right, h * .72f, mid, h * .12f, mid, h)
+            } else {
+                moveTo(mid, 0f)
+                cubicTo(mid, h * .82f, right, h * .12f, right, h)
+            }
+        }
+        drawPath(pathLeft, Line, style = Stroke(stroke, cap = StrokeCap.Round))
+        drawPath(pathRight, Line, style = Stroke(stroke, cap = StrokeCap.Round))
+        drawCircle(Line, 3.dp.toPx(), Offset(mid, if (top) h else 0f))
         if (active) {
-            val y = y1 + (y2 - y1) * travel
-            drawCircle(Neon.copy(alpha = .25f), 8.dp.toPx(), Offset(x, y))
-            drawCircle(NeonSoft, 3.dp.toPx(), Offset(x, y))
+            val t = travel
+            val y = if (top) h * t else h * (1f - t)
+            val xLeft = if (top) left + (mid - left) * t else mid + (left - mid) * t
+            val xRight = if (top) right + (mid - right) * t else mid + (right - mid) * t
+            drawCircle(Neon.copy(alpha = .25f), 8.dp.toPx(), Offset(xLeft, y))
+            drawCircle(NeonSoft, 3.dp.toPx(), Offset(xLeft, y))
+            drawCircle(Neon.copy(alpha = .25f), 8.dp.toPx(), Offset(xRight, y))
+            drawCircle(NeonSoft, 3.dp.toPx(), Offset(xRight, y))
         }
     }
 }
@@ -356,13 +395,22 @@ private fun OutputCard(
     onToggle: (() -> Unit)?,
 ) {
     Card(modifier, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Panel2)) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+        Column(
+            Modifier.fillMaxWidth().height(166.dp).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
             Text(title, color = if (master) Neon else Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, color = Muted, fontSize = 11.sp)
             Text(power, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.weight(1f))
             if (master) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (state == null) "—" else if (state) "Увімкнено" else "Вимкнено", color = Muted, fontSize = 10.sp, modifier = Modifier.weight(1f))
+                    Text(
+                        if (state == null) "Очікування" else if (state) "Увімкнено" else "Вимкнено",
+                        color = Muted,
+                        fontSize = 10.sp,
+                        modifier = Modifier.weight(1f),
+                    )
                     Switch(
                         checked = state == true,
                         onCheckedChange = { onToggle?.invoke() },
