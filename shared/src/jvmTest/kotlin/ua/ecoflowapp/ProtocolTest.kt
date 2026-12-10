@@ -302,9 +302,9 @@ class ProtocolTest {
 
             session.sendConfig(Delta3Commands.acOutput(false))
             val afterOff = withTimeout(5_000) { session.state.first { it.acOutOn == false && it.dc12vOn == false && it.usbOn == false } }
-            assertFalse(sim.acOn)
-            assertFalse(sim.dc12vOn)
-            assertFalse(sim.usbOn)
+            assertEquals(false, sim.acOn)
+            assertEquals(false, sim.dc12vOn)
+            assertEquals(false, sim.usbOn)
             assertEquals(false, afterOff.dc12vOn)
             assertEquals(false, afterOff.usbOn)
 
