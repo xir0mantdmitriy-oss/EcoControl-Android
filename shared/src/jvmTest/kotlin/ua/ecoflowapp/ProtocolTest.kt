@@ -286,17 +286,27 @@ class ProtocolTest {
             val state = withTimeout(5_000) { session.state.first { it.batteryPercent != null } }
             assertEquals(88, state.batteryPercent)
             assertEquals(false, state.acOutOn)
-            assertEquals(true, state.dc12vOn)
+            assertEquals(false, state.dc12vOn)
+            assertEquals(false, state.usbOn)
             assertEquals(120f, state.outputPowerW)
             assertTrue(state.isCharging)
 
             session.sendConfig(Delta3Commands.acOutput(true))
             val afterAc = withTimeout(5_000) { session.state.first { it.acOutOn == true } }
             assertTrue(sim.acOn)
+            assertTrue(sim.dc12vOn, "DC 12 V follows the AC master switch on DELTA 3 Classic")
+            assertTrue(sim.usbOn, "USB follows the AC master switch on DELTA 3 Classic")
+            assertEquals(true, afterAc.dc12vOn)
+            assertEquals(true, afterAc.usbOn)
             assertEquals(88, afterAc.batteryPercent, "merge must keep earlier values")
 
-            session.sendConfig(Delta3Commands.dc12vOutput(false))
-            withTimeout(5_000) { session.state.first { it.dc12vOn == false } }
+            session.sendConfig(Delta3Commands.acOutput(false))
+            val afterOff = withTimeout(5_000) { session.state.first { it.acOutOn == false && it.dc12vOn == false && it.usbOn == false } }
+            assertFalse(sim.acOn)
+            assertFalse(sim.dc12vOn)
+            assertFalse(sim.usbOn)
+            assertEquals(false, afterOff.dc12vOn)
+            assertEquals(false, afterOff.usbOn)
 
             // The station asked for the time: UTC sync + RTC respond + RTC check.
             withTimeout(5_000) {
