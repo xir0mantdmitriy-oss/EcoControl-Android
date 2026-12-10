@@ -69,10 +69,10 @@ fun App(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Header()
                     if (state.showDashboard) {
                         Dashboard(state, controller)
                     } else {
+                        Header()
                         SetupScreen(state, controller, requestBluetoothPermissions)
                     }
                     LogSection(state.log)

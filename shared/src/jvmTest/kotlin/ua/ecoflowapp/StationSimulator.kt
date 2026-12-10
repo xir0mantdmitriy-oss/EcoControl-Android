@@ -32,7 +32,9 @@ class StationSimulator(
 
     var acOn = false
         private set
-    var dc12vOn = true
+    var dc12vOn = false
+        private set
+    var usbOn = false
         private set
     var authenticated = false
         private set
@@ -100,7 +102,7 @@ class StationSimulator(
             packet.cmdSet == 0xFE && packet.cmdId == 0x11 -> {
                 for (f in Protobuf.decode(packet.payload)) {
                     when (f.number) {
-                        76 -> acOn = f.asBool
+                        76 -> { acOn = f.asBool; dc12vOn = f.asBool; usbOn = f.asBool }
                         18 -> dc12vOn = f.asBool
                     }
                 }
@@ -113,6 +115,7 @@ class StationSimulator(
         val w = ProtoWriter()
         w.int(367, if (acOn) 0b10 else 0b01)
         w.int(33, if (dc12vOn) 0b11 else 0b00)
+        w.int(13, if (usbOn) 0b11 else 0b00)
         if (full) {
             w.fixed32Float(262, 87.5f)
             w.fixed32Float(3, 230f)

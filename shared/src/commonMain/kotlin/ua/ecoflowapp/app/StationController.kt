@@ -378,6 +378,12 @@ class StationController(
     // ---- commands ----------------------------------------------------------------------
 
     fun setPort(port: Port, on: Boolean) {
+        // DELTA 3 Classic links AC, 12 V DC and USB outputs to the AC master switch.
+        // Never send independent DC/USB commands for this model.
+        if (_ui.value.model == StationModel.DELTA3_CLASSIC && port != Port.AC) {
+            showMessage("На DELTA 3 Classic виходи DC та USB керуються спільно перемикачем AC")
+            return
+        }
         val a = active
         if (a == null || _ui.value.connection !is Connection.Online) {
             showMessage("Немає з'єднання зі станцією")
