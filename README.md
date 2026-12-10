@@ -180,3 +180,16 @@ gradle :shared:jvmTest
 які сходяться до батареї та розходяться до виходів. Світлові частинки рухаються
 лише коли відповідний напрямок має ненульову потужність. Картки AC/DC/USB
 вирівняні за висотою; перемикач залишено тільки на AC.
+
+
+## Dashboard layout revision
+
+The Android dashboard now follows the approved EcoControl reference composition:
+device header, compact input/output totals, AC/solar source tiles, animated central
+state-of-charge ring, branching energy-flow lines, three output tiles, and station
+settings. AC remains the only user-operated output switch for DELTA 3 Classic;
+DC 12 V and USB are displayed as reported by the station and are not independently
+commanded by the app. Missing telemetry is shown as unavailable rather than
+fabricated zero values.
+
+This source revision still requires a fresh CI build and a real-device visual check.
