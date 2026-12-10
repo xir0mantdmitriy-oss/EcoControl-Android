@@ -1,16 +1,24 @@
+rootProject.name = "EcoControl"
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 pluginManagement {
     repositories {
         google()
-        mavenCentral()
         gradlePluginPortal()
+        mavenCentral()
     }
 }
+
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
         mavenCentral()
     }
 }
-rootProject.name = "EcoControl"
-include(":app")
+
+include(
+    ":platform-jvm",
+    ":shared",
+    ":androidApp",
+)
