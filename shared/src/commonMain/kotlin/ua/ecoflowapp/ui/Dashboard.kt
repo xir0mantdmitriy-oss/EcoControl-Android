@@ -247,6 +247,9 @@ private fun SourceCard(title: String, value: String, glyph: String, modifier: Mo
 private fun BatteryCore(s: StationState) {
     val raw = s.batteryPercent
     val percent = raw?.coerceIn(0, 100) ?: 0
+    // Used for the animated highlight on the battery ring.
+    val inputActive = (s.inputPowerW ?: 0f) > 0.5f
+    val outputActive = (s.outputPowerW ?: 0f) > 0.5f
     val progress by animateFloatAsState(
         targetValue = percent / 100f,
         animationSpec = tween(950),
