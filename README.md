@@ -174,22 +174,13 @@ gradle :shared:jvmTest
 з телеметрії. У JVM-симуляторі перемикання AC оновлює AC/DC/USB стани разом.
 
 
-## Візуальне уточнення макета
+## Dashboard visual refinement (alternative)
 
-Схему енергопотоків змінено з однієї вертикальної лінії на дві вигнуті гілки,
-які сходяться до батареї та розходяться до виходів. Світлові частинки рухаються
-лише коли відповідний напрямок має ненульову потужність. Картки AC/DC/USB
-вирівняні за висотою; перемикач залишено тільки на AC.
+This revision is intentionally a minimal, low-risk visual update on top of the
+existing dashboard implementation. It replaces the single vertical energy
+connector with two curved branches that converge at the battery on input and
+diverge toward the outputs on discharge. Existing state models, controller
+commands, BLE/cloud code, output cards, and settings remain unchanged.
 
-
-## Dashboard layout revision
-
-The Android dashboard now follows the approved EcoControl reference composition:
-device header, compact input/output totals, AC/solar source tiles, animated central
-state-of-charge ring, branching energy-flow lines, three output tiles, and station
-settings. AC remains the only user-operated output switch for DELTA 3 Classic;
-DC 12 V and USB are displayed as reported by the station and are not independently
-commanded by the app. Missing telemetry is shown as unavailable rather than
-fabricated zero values.
-
-This source revision still requires a fresh CI build and a real-device visual check.
+The Android build and real DELTA 3 Classic behavior must still be confirmed by
+GitHub Actions and on-device testing before this revision is considered release-ready.

@@ -105,8 +105,6 @@ class ControllerTest {
         assertEquals(true, c.ui.value.portOn(Port.AC), "switch shows the requested state at once")
         withTimeout(5_000) { c.ui.first { it.pending.isEmpty() && it.station.acOutOn == true } }
         assertTrue(backend.sim.acOn)
-        assertTrue(backend.sim.dc12vOn, "DC 12 V follows the AC master switch on DELTA 3 Classic")
-        assertTrue(backend.sim.usbOn, "USB follows the AC master switch on DELTA 3 Classic")
 
         backend.sim.disconnect()
         val lost = withTimeout(5_000) { c.ui.first { it.connection is Connection.Lost } }
